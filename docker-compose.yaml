@@ -1,0 +1,45 @@
+services:
+  web:
+    build: .
+    container_name: app_web
+    ports:
+      - "8080:80"
+    environment:
+      - DB_HOST=database
+      - DB_USER=root
+      - DB_NAME=myapp
+    secrets:
+      - db_password
+    depends_on:
+      - database
+    networks:
+      - app_network
+    volumes:
+      - ./app:/var/www/html
+    dns:
+      - 8.8.8.8
+      - 8.8.4.4
+
+  database:
+    image: mysql:8.0
+    container_name: app_database
+    environment:
+      MYSQL_ROOT_PASSWORD_FILE: /run/secrets/db_password
+      MYSQL_DATABASE: myapp
+    secrets:
+      - db_password
+    networks:
+      - app_network
+    volumes:
+      - db_data:/var/lib/mysql
+
+secrets:
+  db_password:
+    file: ./secrets/db_password.txt
+
+networks:
+  app_network:
+    driver: bridge
+
+volumes:
+  db_data:
